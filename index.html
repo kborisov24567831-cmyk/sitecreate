@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SiteCreate — Сайты для бизнеса</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --primary:#6366f1;--accent:#ec4899;--success:#22c55e;--warning:#f59e0b;
+    --bg:#0a0a1a;--bg-light:#12122a;--text:#fff;--text-muted:#a1a1c7;
+    --card:#1a1a3a;--border:#2a2a5a
+  }
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--text);overflow-x:hidden}
+
+  .particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .particle{position:absolute;width:4px;height:4px;border-radius:50%;
+    animation:float linear infinite;opacity:.5}
+  @keyframes float{from{transform:translateY(100vh) scale(0)}to{transform:translateY(-100px) scale(1)}}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 5%;
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(10,10,26,.7);backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);transition:all .3s}
+  nav.scrolled{padding:12px 5%;background:rgba(10,10,26,.95)}
+  .logo{font-size:26px;font-weight:800;display:flex;align-items:center;
+    gap:10px;cursor:pointer;user-select:none}
+  .logo-icon{width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    display:grid;place-items:center;font-size:20px;animation:spinSlow 8s linear infinite}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  .logo span{background:linear-gradient(135deg,#fff,var(--primary));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .nav-links{display:flex;gap:32px;align-items:center}
+  .nav-links a{color:var(--text-muted);text-decoration:none;
+    font-weight:500;transition:color .3s;position:relative}
+  .nav-links a::after{content:'';position:absolute;bottom:-6px;left:0;
+    width:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .3s}
+  .nav-links a:hover{color:#fff}
+  .nav-links a:hover::after{width:100%}
+
+  .btn{padding:12px 26px;border:none;border-radius:12px;font-weight:600;
+    cursor:pointer;font-size:15px;transition:all .3s;font-family:inherit;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+  .btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));
+    color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.4)}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(99,102,241,.6)}
+  .btn-primary:disabled{opacity:.6;cursor:wait;transform:none}
+  .btn-outline{background:transparent;border:1.5px solid var(--border);color:#fff}
+  .btn-outline:hover{border-color:var(--primary);background:rgba(99,102,241,.1)}
+  .btn-pay{background:linear-gradient(135deg,#10b981,#059669);color:#fff;
+    box-shadow:0 8px 24px rgba(16,185,129,.4);animation:payGlow 2s ease-in-out infinite}
+  .btn-pay:hover{transform:translateY(-3px) scale(1.03)}
+  @keyframes payGlow{0%,100%{box-shadow:0 8px 24px rgba(16,185,129,.4)}50%{box-shadow:0 8px 32px rgba(16,185,129,.8)}}
+
+  .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:120px 5% 80px;position:relative;z-index:1}
+  .hero-glow{position:absolute;width:600px;height:600px;
+    background:radial-gradient(circle,rgba(99,102,241,.3),transparent 70%);
+    top:20%;left:50%;transform:translateX(-50%);filter:blur(60px);animation:pulseGlow 5s ease-in-out infinite}
+  @keyframes pulseGlow{0%,100%{transform:translateX(-50%) scale(1);opacity:.6}50%{transform:translateX(-50%) scale(1.2);opacity:1}}
+  .hero-content{position:relative;z-index:2;max-width:900px}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;
+    background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.4);
+    border-radius:50px;font-size:14px;color:#c7c7ff;margin-bottom:30px;animation:fadeUp 1s ease}
+  .badge .dot{width:8px;height:8px;background:#22c55e;border-radius:50%;animation:blink 1.5s infinite}
+  @keyframes blink{50%{opacity:.3}}
+  .hero h1{font-size:clamp(40px,7vw,76px);font-weight:900;line-height:1.1;
+    margin-bottom:24px;animation:fadeUp 1s ease .1s both}
+  .gradient-text{background:linear-gradient(135deg,var(--primary),var(--accent),#f59e0b);
+    background-size:200% 200%;-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;animation:gradientShift 4s ease infinite}
+  @keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .hero p{font-size:19px;color:var(--text-muted);max-width:620px;margin:0 auto 40px;
+    line-height:1.7;animation:fadeUp 1s ease .2s both}
+  .hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s ease .3s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  .hero-stats{display:flex;gap:50px;justify-content:center;margin-top:70px;
+    flex-wrap:wrap;animation:fadeUp 1s ease .5s both}
+  .stat .num{font-size:42px;font-weight:800;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .stat .label{color:var(--text-muted);font-size:14px;margin-top:4px}
+
+  section{position:relative;z-index:1;padding:100px 5%}
+  .section-title{text-align:center;font-size:clamp(32px,5vw,48px);font-weight:800;margin-bottom:16px}
+  .section-sub{text-align:center;color:var(--text-muted);font-size:17px;max-width:600px;margin:0 auto 60px}
+
+  .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;max-width:1200px;margin:0 auto}
+  .service-card{background:linear-gradient(145deg,var(--card),var(--bg-light));
+    border:1px solid var(--border);border-radius:20px;padding:40px 30px;
+    transition:all .4s cubic-bezier(.4,0,.2,1);position:relative;
+    overflow:hidden;cursor:pointer;opacity:0;transform:translateY(40px)}
+  .service-card.visible{opacity:1;transform:translateY(0)}
+  .service-card::before{content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(236,72,153,.15));
+    opacity:0;transition:opacity .4s}
+  .service-card:hover{transform:translateY(-10px);border-color:var(--primary);box-shadow:0 20px 50px rgba(99,102,241,.3)}
+  .service-card:hover::before{opacity:1}
+  .service-icon{width:64px;height:64px;border-radius:16px;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    display:grid;place-items:center;font-size:30px;margin-bottom:24px;
+    transition:transform .4s;position:relative;z-index:1}
+  .service-card:hover .service-icon{transform:rotate(-10deg) scale(1.1)}
+  .service-card h3{font-size:22px;margin-bottom:12px;position:relative;z-index:1}
+  .service-card p{color:var(--text-muted);line-height:1.7;font-size:15px;position:relative;z-index:1}
+  .service-features{margin-top:20px;display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+  .service-features li{list-style:none;color:var(--text-muted);font-size:14px;display:flex;align-items:center;gap:8px}
+  .service-features li::before{content:'✓';color:#22c55e;font-weight:bold}
+
+  .portfolio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;max-width:1200px;margin:0 auto}
+  .portfolio-item{border-radius:20px;overflow:hidden;position:relative;
+    aspect-ratio:16/10;cursor:pointer;border:1px solid var(--border);
+    opacity:0;transform:scale(.9);transition:all .5s;display:block;text-decoration:none;color:inherit}
+  .portfolio-item.visible{opacity:1;transform:scale(1)}
+  .portfolio-item .bg{width:100%;height:100%;display:grid;place-items:center;font-size:60px;transition:transform .5s}
+  .portfolio-item:hover .bg{transform:scale(1.1)}
+  .portfolio-item .overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,26,.95),transparent);
+    display:flex;flex-direction:column;justify-content:flex-end;padding:24px;opacity:0;transition:opacity .4s}
+  .portfolio-item:hover .overlay{opacity:1}
+  .portfolio-item .overlay h4{font-size:20px;margin-bottom:4px}
+  .portfolio-item .overlay p{color:var(--text-muted);font-size:14px}
+  .portfolio-item .overlay .view{margin-top:12px;color:var(--primary);font-weight:600;font-size:14px}
+  .portfolio-empty{text-align:center;padding:60px 20px;color:var(--text-muted);max-width:500px;margin:0 auto}
+  .portfolio-empty .icon{font-size:64px;margin-bottom:16px;opacity:.5}
+
+  .pay-section{max-width:1100px;margin:0 auto}
+  .pay-header{text-align:center;margin-bottom:50px}
+  .pay-header h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
+  .pay-header p{color:var(--text-muted);font-size:17px;max-width:600px;margin:0 auto}
+  .pay-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-bottom:40px}
+  .pay-plan{background:linear-gradient(145deg,var(--card),var(--bg-light));
+    border:1px solid var(--border);border-radius:20px;padding:32px 24px;
+    text-align:center;transition:all .4s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+  .pay-plan::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(5,150,105,.15));opacity:0;transition:opacity .4s}
+  .pay-plan:hover{transform:translateY(-8px);border-color:#10b981;box-shadow:0 20px 50px rgba(16,185,129,.3)}
+  .pay-plan:hover::before{opacity:1}
+  .pay-plan.featured{border-color:var(--accent);background:linear-gradient(145deg,rgba(236,72,153,.15),rgba(99,102,241,.15))}
+  .pay-plan.featured::after{content:'ПОПУЛЯРНО';position:absolute;top:14px;right:-30px;background:linear-gradient(135deg,var(--accent),var(--primary));color:#fff;padding:4px 40px;font-size:10px;font-weight:700;letter-spacing:1px;transform:rotate(45deg)}
+  .pay-plan .plan-icon{width:56px;height:56px;margin:0 auto 16px;background:linear-gradient(135deg,#10b981,#059669);border-radius:16px;display:grid;place-items:center;font-size:26px;position:relative;z-index:1;transition:transform .4s}
+  .pay-plan:hover .plan-icon{transform:scale(1.1) rotate(-8deg)}
+  .pay-plan h3{font-size:18px;margin-bottom:8px;position:relative;z-index:1}
+  .pay-plan .plan-desc{color:var(--text-muted);font-size:13px;margin-bottom:20px;min-height:36px;position:relative;z-index:1}
+  .pay-plan .plan-price{font-size:32px;font-weight:800;background:linear-gradient(135deg,#10b981,#34d399);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;position:relative;z-index:1}
+  .pay-plan .plan-price-small{font-size:14px;font-weight:600;margin-bottom:20px;color:#34d399;position:relative;z-index:1}
+  .pay-plan .btn{width:100%;position:relative;z-index:1}
+  .pay-custom{background:linear-gradient(145deg,var(--card),var(--bg-light));border:2px dashed var(--border);border-radius:20px;padding:32px;text-align:center;max-width:600px;margin:0 auto;transition:border-color .3s}
+  .pay-custom:hover{border-color:#10b981}
+  .pay-custom h3{font-size:20px;margin-bottom:8px}
+  .pay-custom p{color:var(--text-muted);font-size:14px;margin-bottom:20px}
+  .pay-custom .custom-amounts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .custom-amount{padding:10px 20px;border-radius:10px;background:var(--bg-light);border:1px solid var(--border);color:#fff;cursor:pointer;font-family:inherit;font-weight:600;font-size:15px;transition:all .2s;text-decoration:none;display:inline-block}
+  .custom-amount:hover{border-color:#10b981;background:rgba(16,185,129,.15)}
+  .pay-methods{display:flex;gap:16px;justify-content:center;margin-top:40px;flex-wrap:wrap;color:var(--text-muted);font-size:13px}
+  .pay-methods span{display:flex;align-items:center;gap:6px;padding:8px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+
+  .owner-panel{display:none;min-height:100vh;padding-top:30px}
+  .owner-panel.active{display:block;animation:fadeUp .5s ease}
+  .panel-container{max-width:1300px;margin:0 auto;padding:30px 5%}
+  .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;flex-wrap:wrap;gap:16px}
+  .panel-header h2{font-size:32px}
+  .panel-header .welcome{color:var(--text-muted);font-size:15px;margin-top:4px}
+  .panel-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:30px}
+  .panel-stat{background:linear-gradient(145deg,var(--card),var(--bg-light));border:1px solid var(--border);border-radius:16px;padding:24px;transition:all .3s}
+  .panel-stat:hover{border-color:var(--primary);transform:translateY(-4px)}
+  .panel-stat .ps-label{color:var(--text-muted);font-size:14px;margin-bottom:8px}
+  .panel-stat .ps-value{font-size:32px;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .panel-stat .ps-change{font-size:13px;color:#22c55e;margin-top:6px}
+  .panel-stat .ps-change.zero{color:var(--text-muted)}
+  .sync-status{font-size:12px;padding:6px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .sync-online{background:rgba(34,197,94,.2);color:#4ade80}
+  .sync-offline{background:rgba(245,158,11,.2);color:#fbbf24}
+  .sync-error{background:rgba(239,68,68,.2);color:#f87171}
+  .panel-box{background:linear-gradient(145deg,var(--card),var(--bg-light));border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px}
+  .panel-box h3{font-size:20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+  .panel-box h3 .count{font-size:13px;background:rgba(99,102,241,.2);color:#a5a5ff;padding:4px 12px;border-radius:20px;font-weight:500}
+  .order-item{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);transition:all .3s;gap:12px}
+  .order-item:last-child{border-bottom:none}
+  .order-info{flex:1;min-width:0}
+  .order-info .name{font-weight:600;margin-bottom:4px}
+  .order-info .meta{color:var(--text-muted);font-size:13px}
+  .order-info .contact{color:#a5a5ff;font-size:13px;margin-top:4px}
+  .order-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .status-badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+  .status-new{background:rgba(34,197,94,.2);color:#4ade80}
+  .status-work{background:rgba(245,158,11,.2);color:#fbbf24}
+  .status-done{background:rgba(99,102,241,.2);color:#a5a5ff}
+  .status-btn{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;font-size:12px;transition:all .2s;font-family:inherit}
+  .status-btn:hover{border-color:var(--primary);color:#fff}
+  .status-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .status-btn.success:hover{border-color:var(--success);color:var(--success)}
+  .status-btn.success.active{background:var(--success);border-color:var(--success);color:#fff}
+  .status-btn.work:hover{border-color:var(--warning);color:var(--warning)}
+  .status-btn.work.active{background:var(--warning);border-color:var(--warning);color:#000}
+  .status-btn.danger:hover{border-color:#ef4444;color:#ef4444}
+  .site-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);gap:12px}
+  .site-item:last-child{border-bottom:none}
+  .site-info{flex:1;min-width:0}
+  .site-name{font-weight:600;margin-bottom:4px}
+  .site-url{color:var(--text-muted);font-size:13px;font-family:monospace}
+  .site-url a{color:#a5a5ff;text-decoration:none}
+  .site-url a:hover{text-decoration:underline}
+  .site-actions{display:flex;gap:6px}
+  .icon-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:all .3s;display:grid;place-items:center;font-size:15px}
+  .icon-btn:hover{border-color:var(--primary);color:#fff;background:rgba(99,102,241,.15)}
+  .icon-btn.danger:hover{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,.1)}
+  .empty-state{text-align:center;padding:40px 20px;color:var(--text-muted)}
+  .empty-state .icon{font-size:48px;margin-bottom:12px;opacity:.5}
+  .empty-state .text{font-size:15px;margin-bottom:4px}
+  .empty-state .sub{font-size:13px;opacity:.6}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.active{display:flex;animation:fadeIn .3s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;max-width:500px;width:100%;animation:modalIn .4s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto}
+  @keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .modal h3{font-size:24px;margin-bottom:8px}
+  .modal p{color:var(--text-muted);margin-bottom:24px;font-size:15px}
+  .form-group{margin-bottom:16px}
+  .form-group label{display:block;margin-bottom:6px;font-size:14px;color:var(--text-muted)}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 16px;background:var(--bg-light);border:1px solid var(--border);border-radius:10px;color:#fff;font-size:15px;font-family:inherit;transition:border-color .3s;resize:vertical}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary)}
+  .form-group .hint{font-size:12px;color:var(--text-muted);margin-top:4px}
+  .modal-actions{display:flex;gap:12px;margin-top:24px}
+  .modal-actions .btn{flex:1}
+  .password-modal .modal{max-width:400px;text-align:center;border-color:var(--accent);box-shadow:0 0 40px rgba(236,72,153,.3)}
+  .password-modal .lock-icon{font-size:60px;margin-bottom:16px;animation:lockPulse 2s ease-in-out infinite}
+  @keyframes lockPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+  .password-modal input{text-align:center;font-size:20px;letter-spacing:8px;font-family:monospace}
+  .password-error{color:#ef4444;font-size:14px;margin-top:12px;min-height:20px}
+  .password-modal .modal.shake{animation:shake .5s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .toast{position:fixed;bottom:30px;right:30px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;padding:16px 24px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(99,102,241,.5);transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1);z-index:2000;display:flex;align-items:center;gap:10px;max-width:90vw}
+  .toast.show{transform:translateY(0);opacity:1}
+  .toast.error{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 10px 30px rgba(239,68,68,.5)}
+  .toast.success{background:linear-gradient(135deg,#10b981,#22c55e);box-shadow:0 10px 30px rgba(34,197,94,.5)}
+  .reveal{opacity:0;transform:translateY(40px);transition:all .7s cubic-bezier(.4,0,.2,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .cta-box{max-width:900px;margin:0 auto;text-align:center;background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(236,72,153,.2));border:1px solid rgba(99,102,241,.4);border-radius:30px;padding:70px 40px;position:relative;overflow:hidden}
+  .cta-box::before{content:'';position:absolute;width:300px;height:300px;background:radial-gradient(circle,var(--primary),transparent);top:-100px;right:-100px;filter:blur(60px);opacity:.5;animation:pulseGlow 4s infinite}
+  .cta-box h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px;position:relative}
+  .cta-box p{color:var(--text-muted);margin-bottom:32px;font-size:17px;position:relative}
+  .cta-box .btn{position:relative}
+  footer{text-align:center;padding:40px 5%;border-top:1px solid var(--border);color:var(--text-muted);font-size:14px;position:relative;z-index:1}
+  footer .logo{justify-content:center;margin-bottom:16px;font-size:22px}
+
+  @media(max-width:768px){
+    .nav-links{display:none}
+    .hero-stats{gap:30px}
+    .hero-stats .stat .num{font-size:32px}
+    section{padding:70px 5%}
+    .panel-header h2{font-size:24px}
+    .order-item{flex-direction:column;align-items:flex-start}
+  }
+  ::-webkit-scrollbar{width:10px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<nav id="navbar">
+  <div class="logo" id="secretLogo">
+    <div class="logo-icon">◆</div>
+    <span>SiteCreate</span>
+  </div>
+  <div class="nav-links">
+    <a href="#services">Услуги</a>
+    <a href="#portfolio">Работы</a>
+    <a href="#pay">Оплата</a>
+    <a href="#contact">Контакты</a>
+    <button class="btn btn-primary" onclick="openOrderModal()">Заказать</button>
+  </div>
+</nav>
+
+<div id="mainPage">
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="badge"><span class="dot"></span>Создаём сайты, которые продают</div>
+      <h1>Красивые сайты<br>для вашего <span class="gradient-text">бизнеса</span></h1>
+      <p>Автосалоны, парикмахерские, кафе и магазины — мы создаём современные анимированные сайты, которые привлекают клиентов и увеличивают продажи.</p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="openOrderModal()">Заказать сайт</button>
+        <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="btn btn-pay" onclick="trackPay(20000)">💳 Оплата</a>
+        <button class="btn btn-outline" onclick="scrollToSection('portfolio')">Смотреть работы</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="num" id="heroSites">0</div><div class="label">Сайтов создано</div></div>
+        <div class="stat"><div class="num" id="heroOrders">0</div><div class="label">Довольных клиентов</div></div>
+        <div class="stat"><div class="num">5</div><div class="label">лет опыта</div></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="services">
+    <h2 class="section-title reveal">Что мы <span class="gradient-text">делаем</span></h2>
+    <p class="section-sub reveal">Создаём сайты под ключ для любого бизнеса — от автосалона до парикмахерской</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-icon">🚗</div>
+        <h3>Сайты для автосалонов</h3>
+        <p>Каталоги автомобилей, фильтры, заявки на тест-драйв и онлайн-бронирование.</p>
+        <ul class="service-features">
+          <li>Каталог с фильтрами</li><li>Кредитный калькулятор</li><li>Запись на тест-драйв</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">💇</div>
+        <h3>Сайты для парикмахерских</h3>
+        <p>Онлайн-запись, прайс-лист, галерея работ и отзывы клиентов.</p>
+        <ul class="service-features">
+          <li>Онлайн-запись 24/7</li><li>Портфолио мастеров</li><li>Система отзывов</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🛍️</div>
+        <h3>Интернет-магазины</h3>
+        <p>Каталог товаров, корзина, онлайн-оплата и личный кабинет покупателя.</p>
+        <ul class="service-features">
+          <li>Корзина и оплата</li><li>Управление заказами</li><li>Интеграция с доставкой</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">☕</div>
+        <h3>Сайты для кафе</h3>
+        <p>Меню, бронирование столиков, доставка и программа лояльности.</p>
+        <ul class="service-features">
+          <li>Электронное меню</li><li>Бронь столиков</li><li>Доставка еды</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">💼</div>
+        <h3>Корпоративные сайты</h3>
+        <p>Представительство компании, блог, вакансии и форма обратной связи.</p>
+        <ul class="service-features">
+          <li>Многостраничность</li><li>SEO-оптимизация</li><li>CRM-интеграция</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">🎨</div>
+        <h3>Лендинги под ключ</h3>
+        <p>Продающие одностраничники с анимациями и высокой конверсией.</p>
+        <ul class="service-features">
+          <li>Анимации и эффекты</li><li>Адаптивность</li><li>Формы захвата</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="portfolio">
+    <h2 class="section-title reveal">Наши <span class="gradient-text">работы</span></h2>
+    <p class="section-sub reveal">Кликните на карточку — откроется сайт в новой вкладке</p>
+    <div class="portfolio-grid" id="portfolioGrid">
+      <div class="portfolio-empty" id="portfolioEmpty">
+        <div class="icon">🎨</div>
+        <div style="font-size:18px;margin-bottom:8px">Работы скоро появятся</div>
+        <div style="font-size:14px;opacity:.7">Владелец ещё не добавил примеры сайтов</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pay">
+    <div class="pay-section">
+      <div class="pay-header reveal">
+        <h2>💳 <span class="gradient-text">Оплата</span></h2>
+        <p>Выберите вариант оплаты — все платежи через DonationAlerts. После перевода пришлите скриншот.</p>
+      </div>
+      <div class="pay-plans">
+        <div class="pay-plan reveal">
+          <div class="plan-icon">🚀</div>
+          <h3>Старт</h3>
+          <div class="plan-desc">Лендинг, 1 страница, адаптив</div>
+          <div class="plan-price">₽ 20 000</div>
+          <div class="plan-price-small">за проект</div>
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="btn btn-pay" onclick="trackPay(20000)">Оплатить ₽20 000</a>
+        </div>
+        <div class="pay-plan featured reveal">
+          <div class="plan-icon">💎</div>
+          <h3>Бизнес</h3>
+          <div class="plan-desc">Многостраничный сайт + SEO</div>
+          <div class="plan-price">₽ 45 000</div>
+          <div class="plan-price-small">за проект</div>
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="btn btn-pay" onclick="trackPay(45000)">Оплатить ₽45 000</a>
+        </div>
+        <div class="pay-plan reveal">
+          <div class="plan-icon">🛒</div>
+          <h3>Магазин</h3>
+          <div class="plan-desc">Интернет-магазин под ключ</div>
+          <div class="plan-price">₽ 60 000</div>
+          <div class="plan-price-small">за проект</div>
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="btn btn-pay" onclick="trackPay(60000)">Оплатить ₽60 000</a>
+        </div>
+      </div>
+      <div class="pay-custom reveal">
+        <h3>💝 Своя сумма</h3>
+        <p>Нажмите — откроется DonationAlerts, где можно ввести любую сумму</p>
+        <div class="custom-amounts">
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="custom-amount" onclick="trackPay(500)">₽ 500</a>
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="custom-amount" onclick="trackPay(1000)">₽ 1 000</a>
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="custom-amount" onclick="trackPay(2000)">₽ 2 000</a>
+          <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="custom-amount" onclick="trackPay(5000)">₽ 5 000</a>
+        </div>
+        <a href="https://www.donationalerts.com/r/zonwe_vali" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width:100%">Открыть DonationAlerts</a>
+      </div>
+      <div class="pay-methods">
+        <span>💳 Банковская карта</span>
+        <span>🪙 DonationAlerts</span>
+        <span>🔒 Безопасно</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="cta-box reveal">
+      <h2>Готовы начать?</h2>
+      <p>Оставьте заявку — мы свяжемся с вами в течение 15 минут и обсудим ваш проект</p>
+      <button class="btn btn-primary" onclick="openOrderModal()">Заказать сайт сейчас</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo"><div class="logo-icon">◆</div><span>SiteCreate</span></div>
+    <p>© 2025 SiteCreate. Создаём сайты, которые продают.</p>
+  </footer>
+</div>
+
+<!-- ПАНЕЛЬ ВЛАДЕЛЬЦА -->
+<div class="owner-panel" id="ownerPanel">
+  <div class="panel-container">
+    <div class="panel-header">
+      <div>
+        <h2>🔒 Панель владельца</h2>
+        <p class="welcome">Принимайте заявки, управляйте работами и получайте оплату.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="sync-status sync-offline" id="syncStatus">⚪ Проверка...</span>
+        <button class="btn btn-outline" onclick="refreshFromServer()">🔄 Обновить</button>
+        <button class="btn btn-outline" onclick="resetStats()">🗑 Сбросить</button>
+        <button class="btn btn-outline" onclick="logoutOwner()">🚪 Выйти</button>
+      </div>
+    </div>
+    <div class="panel-stats">
+      <div class="panel-stat">
+        <div class="ps-label">Всего заказов</div>
+        <div class="ps-value" id="statOrders">0</div>
+        <div class="ps-change zero" id="statOrdersChange">пока нет заказов</div>
+      </div>
+      <div class="panel-stat">
+        <div class="ps-label">Новых (принять)</div>
+        <div class="ps-value" id="statNew">0</div>
+        <div class="ps-change zero" id="statNewChange">нет новых</div>
+      </div>
+      <div class="panel-stat">
+        <div class="ps-label">Работ в портфолио</div>
+        <div class="ps-value" id="statSites">0</div>
+        <div class="ps-change zero" id="statSitesChange">пока нет работ</div>
+      </div>
+      <div class="panel-stat">
+        <div class="ps-label">Доход</div>
+        <div class="ps-value" id="statIncome">₽ 0</div>
+        <div class="ps-change zero" id="statIncomeChange">пока нет дохода</div>
+      </div>
+    </div>
+    <div class="panel-box">
+      <h3>📥 Заявки клиентов <span class="count" id="ordersCount">0</span></h3>
+      <div id="ordersList">
+        <div class="empty-state" id="ordersEmpty">
+          <div class="icon">📭</div>
+          <div class="text">Заявок пока нет</div>
+          <div class="sub">Они появятся здесь, когда клиенты оставят заявку</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-box">
+      <h3>🌐 Мои работы в портфолио <span class="count" id="sitesCount">0</span></h3>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px">Добавьте ссылку — она появится в портфолио на главной.</p>
+      <div id="sitesList">
+        <div class="empty-state" id="sitesEmpty">
+          <div class="icon">🎨</div>
+          <div class="text">Работ пока нет</div>
+          <div class="sub">Добавьте первый сайт — он появится в портфолио</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:20px" onclick="openNewSiteModal()">+ Добавить работу</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалки -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <h3>Заказать сайт</h3>
+    <p>Оставьте заявку — мы свяжемся с вами в течение 15 минут</p>
+    <div class="form-group">
+      <label>Ваше имя</label>
+      <input type="text" id="orderName" placeholder="Иван Иванов" maxlength="100">
+    </div>
+    <div class="form-group">
+      <label>Телефон / Email / Telegram</label>
+      <input type="text" id="orderContact" placeholder="+7 999 123-45-67" maxlength="100">
+    </div>
+    <div class="form-group">
+      <label>Тип сайта</label>
+      <select id="orderType">
+        <option>Сайт для автосалона</option>
+        <option>Сайт для парикмахерской</option>
+        <option>Интернет-магазин</option>
+        <option>Сайт для кафе/ресторана</option>
+        <option>Корпоративный сайт</option>
+        <option>Лендинг</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Комментарий</label>
+      <textarea id="orderComment" rows="2" placeholder="Опишите задачу..." maxlength="500"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('orderModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="submitOrder()" id="submitOrderBtn">Отправить заявку</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="newSiteModal">
+  <div class="modal">
+    <h3>Добавить работу</h3>
+    <p>Сайт появится в портфолио на главной</p>
+    <div class="form-group">
+      <label>Название проекта</label>
+      <input type="text" id="siteName" placeholder="AutoLux — автосалон">
+    </div>
+    <div class="form-group">
+      <label>Ссылка на сайт</label>
+      <input type="url" id="siteUrl" placeholder="https://example.com">
+      <div class="hint">Полный URL, начинается с https://</div>
+    </div>
+    <div class="form-group">
+      <label>Описание</label>
+      <input type="text" id="siteDesc" placeholder="Каталог премиальных авто">
+    </div>
+    <div class="form-group">
+      <label>Категория</label>
+      <select id="siteType">
+        <option>Автосалон</option>
+        <option>Парикмахерская</option>
+        <option>Интернет-магазин</option>
+        <option>Кафе / Ресторан</option>
+        <option>Корпоративный</option>
+        <option>Другое</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('newSiteModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="createSite()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay password-modal" id="passwordModal">
+  <div class="modal" id="passwordBox">
+    <div class="lock-icon">🔐</div>
+    <h3>Секретный доступ</h3>
+    <p>Введите пароль администратора</p>
+    <div class="form-group">
+      <input type="password" id="passwordInput" placeholder="••••••••" maxlength="30" autocomplete="off">
+    </div>
+    <div class="password-error" id="passwordError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('passwordModal')">Отмена</button>
+      <button class="btn btn-primary" onclick="checkPassword()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ <span id="toastText">Готово!</span></div>
+
+<script>
+/* =========================================================
+   НАСТРОЙКИ
+   ========================================================= */
+const ADMIN_PASSWORD = 'admin2025';
+const API_SECRET     = 'sitecreate_secret_2025';
+const DONATE_URL     = 'https://www.donationalerts.com/r/zonwe_vali';
+const SECRET_CLICKS  = 3;
+const CLICK_TIMEOUT  = 600;
+
+const IS_LOCAL_FILE = window.location.protocol === 'file:';
+const API_URL = IS_LOCAL_FILE ? null : '/api';
+
+let appData = { visitors: 0, orders: [], sites: [], income: 0 };
+let isAuthenticated = false;
+let syncInterval = null;
+let publicSites = [];
+
+/* =========================================================
+   API-ХЕЛПЕРЫ
+   ========================================================= */
+async function apiGet(path, auth = false) {
+  if (IS_LOCAL_FILE) {
+    const data = JSON.parse(localStorage.getItem('sitecreate_local') || '{"visitors":0,"orders":[],"sites":[],"income":0}');
+    if (path === '/public' || path === '/data') return { sites: data.sites, visitors: data.visitors };
+    if (path === '/admin/data') return data;
+    return data;
+  }
+  const headers = {};
+  if (auth) headers['X-API-Secret'] = API_SECRET;
+  const r = await fetch(API_URL + path, { headers });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function apiSend(method, path, body, auth = false) {
+  if (IS_LOCAL_FILE) {
+    const data = JSON.parse(localStorage.getItem('sitecreate_local') || '{"visitors":0,"orders":[],"sites":[],"income":0}');
+    if (path === '/orders' && method === 'POST') {
+      data.orders.push({ id: 'o_' + Date.now(), ...body, status: 'new', date: Date.now(), paid: false });
+      data.visitors += 1;
+      localStorage.setItem('sitecreate_local', JSON.stringify(data));
+      return { ok: true };
+    }
+    if (path.startsWith('/orders/') && method === 'PATCH') {
+      const id = path.split('/')[2];
+      const o = data.orders.find(x => x.id === id);
+      if (o) { o.status = body.status; localStorage.setItem('sitecreate_local', JSON.stringify(data)); }
+      return { ok: true };
+    }
+    if (path.startsWith('/orders/') && method === 'DELETE') {
+      const id = path.split('/')[2];
+      data.orders = data.orders.filter(x => x.id !== id);
+      localStorage.setItem('sitecreate_local', JSON.stringify(data));
+      return { ok: true };
+    }
+    if (path === '/sites' && method === 'POST') {
+      data.sites.push({ id: 's_' + Date.now(), ...body, date: Date.now() });
+      localStorage.setItem('sitecreate_local', JSON.stringify(data));
+      return { ok: true };
+    }
+    if (path.startsWith('/sites/') && method === 'DELETE') {
+      const id = path.split('/')[2];
+      data.sites = data.sites.filter(x => x.id !== id);
+      localStorage.setItem('sitecreate_local', JSON.stringify(data));
+      return { ok: true };
+    }
+    if (path === '/reset') {
+      localStorage.setItem('sitecreate_local', '{"visitors":0,"orders":[],"sites":[],"income":0}');
+      return { ok: true };
+    }
+    return { ok: true };
+  }
+  const headers = { 'Content-Type': 'application/json' };
+  if (auth) headers['X-API-Secret'] = API_SECRET;
+  const r = await fetch(API_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function loadPublicSites() {
+  try {
+    const data = await apiGet('/public');
+    publicSites = Array.isArray(data.sites) ? data.sites : [];
+    return publicSites;
+  } catch (e) { return []; }
+}
+
+async function loadAdminData() {
+  try {
+    const data = await apiGet('/admin/data', true);
+    return {
+      visitors: data.visitors || 0,
+      orders: Array.isArray(data.orders) ? data.orders : [],
+      sites: Array.isArray(data.sites) ? data.sites : [],
+      income: data.income || 0
+    };
+  } catch (e) {
+    updateSyncStatus('error', '⚠️ Ошибка');
+    return appData;
+  }
+}
+
+function updateSyncStatus(type, text) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  el.className = 'sync-status sync-' + type;
+  el.textContent = text;
+}
+
+async function refreshFromServer() {
+  toast('🔄 Обновляем...');
+  appData = await loadAdminData();
+  renderPanel();
+  updateSyncStatus('online', '🟢 Синхронизировано');
+  toast('✅ Обновлено', false, 'success');
+}
+
+/* =========================================================
+   UI / АНИМАЦИИ
+   ========================================================= */
+(function createParticles() {
+  const c = document.getElementById('particles');
+  const colors = ['#6366f1', '#ec4899', '#f59e0b', '#22c55e'];
+  for (let i = 0; i < 35; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    const size = Math.random() * 4 + 2;
+    p.style.width = p.style.height = size + 'px';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    p.style.background = color;
+    p.style.boxShadow = `0 0 10px ${color}`;
+    p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.opacity = Math.random() * 0.5 + 0.2;
+    c.appendChild(p);
+  }
+})();
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.15 });
+
+setTimeout(() => {
+  document.querySelectorAll('.reveal, .service-card, .portfolio-item').forEach(el => observer.observe(el));
+}, 100);
+
+function trackPay(amount) {
+  toast(`💳 Оплата ₽${amount.toLocaleString('ru-RU')} через DonationAlerts`, false, 'success');
+}
+
+/* =========================================================
+   СЕКРЕТНЫЙ ДОСТУП
+   ========================================================= */
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+    e.preventDefault(); trySecretAccess();
+  }
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+  }
+});
+
+function checkHash() {
+  if (['#admin', '#owner', '#panel'].includes(window.location.hash)) trySecretAccess();
+}
+window.addEventListener('hashchange', checkHash);
+setTimeout(checkHash, 300);
+
+let clickCount = 0, clickTimer = null;
+document.getElementById('secretLogo').addEventListener('click', () => {
+  clickCount++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => clickCount = 0, CLICK_TIMEOUT);
+  if (clickCount >= SECRET_CLICKS) { clickCount = 0; trySecretAccess(); }
+});
+window.openAdmin = trySecretAccess;
+
+function trySecretAccess() {
+  if (isAuthenticated) { showOwnerPanel(); return; }
+  document.getElementById('passwordModal').classList.add('active');
+  document.getElementById('passwordError').textContent = '';
+  document.getElementById('passwordInput').value = '';
+  setTimeout(() => document.getElementById('passwordInput').focus(), 300);
+}
+
+function checkPassword() {
+  const input = document.getElementById('passwordInput');
+  const err = document.getElementById('passwordError');
+  const box = document.getElementById('passwordBox');
+  if (input.value === ADMIN_PASSWORD) {
+    isAuthenticated = true;
+    closeModal('passwordModal');
+    input.value = ''; err.textContent = '';
+    showOwnerPanel();
+    toast('🔓 Доступ разрешён', false, 'success');
+  } else {
+    err.textContent = '❌ Неверный пароль';
+    box.classList.add('shake');
+    setTimeout(() => box.classList.remove('shake'), 500);
+    input.value = ''; input.focus();
+  }
+}
+document.getElementById('passwordInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPassword();
+});
+
+async function showOwnerPanel() {
+  if (!isAuthenticated) return;
+  document.getElementById('mainPage').style.display = 'none';
+  document.getElementById('ownerPanel').classList.add('active');
+  document.getElementById('navbar').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  updateSyncStatus(IS_LOCAL_FILE ? 'offline' : 'offline', IS_LOCAL_FILE ? '🟡 Локальный режим' : '🟡 Загрузка...');
+  appData = await loadAdminData();
+  renderPanel();
+  updateSyncStatus(IS_LOCAL_FILE ? 'offline' : 'online', IS_LOCAL_FILE ? '🟡 Локальный режим' : '🟢 Синхронизировано');
+
+  clearInterval(syncInterval);
+  if (!IS_LOCAL_FILE) {
+    syncInterval = setInterval(async () => {
+      if (!isAuthenticated) return;
+      const fresh = await loadAdminData();
+      if (JSON.stringify(fresh) !== JSON.stringify(appData)) {
+        appData = fresh; renderPanel(); toast('🔄 Новые данные');
+      }
+    }, 10000);
+  }
+}
+
+function logoutOwner() {
+  isAuthenticated = false;
+  clearInterval(syncInterval);
+  document.getElementById('ownerPanel').classList.remove('active');
+  document.getElementById('mainPage').style.display = 'block';
+  document.getElementById('navbar').style.display = 'flex';
+  history.replaceState(null, '', window.location.pathname);
+  toast('Вы вышли'); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+function renderPanel() {
+  document.getElementById('statOrders').textContent = appData.orders.length;
+  const newCount = appData.orders.filter(o => o.status === 'new').length;
+  document.getElementById('statNew').textContent = newCount;
+  document.getElementById('statSites').textContent = appData.sites.length;
+  document.getElementById('statIncome').textContent = '₽ ' + appData.income.toLocaleString('ru-RU');
+
+  updateChangeLabel('statOrdersChange', appData.orders.length, 'заявка', 'заявки', 'заявок', 'пока нет заказов');
+  updateChangeLabel('statNewChange', newCount, 'новая', 'новых', 'новых', 'нет новых');
+  updateChangeLabel('statSitesChange', appData.sites.length, 'работа', 'работы', 'работ', 'пока нет работ');
+  updateChangeLabel('statIncomeChange', appData.income, 'доход', 'дохода', 'доходов', 'пока нет дохода');
+
+  document.getElementById('ordersCount').textContent = appData.orders.length;
+  document.getElementById('sitesCount').textContent = appData.sites.length;
+
+  renderOrders(); renderSites(); renderPortfolio();
+}
+
+function updateChangeLabel(id, count, one, few, many, zeroText) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (count === 0) { el.classList.add('zero'); el.textContent = zeroText; }
+  else {
+    el.classList.remove('zero');
+    const n = Math.abs(count) % 100;
+    let word = many;
+    if (n >= 1 && n <= 4) word = few;
+    if (n % 10 === 1 && n % 100 !== 11) word = one;
+    el.textContent = count + ' ' + word;
+  }
+}
+
+const STATUS_LABELS = { new: 'Новая', work: 'Приняли', done: 'Готово' };
+
+function renderOrders() {
+  const list = document.getElementById('ordersList');
+  const empty = document.getElementById('ordersEmpty');
+  list.querySelectorAll('.order-item').forEach(el => el.remove());
+  if (appData.orders.length === 0) { if (empty) empty.style.display = 'block'; return; }
+  if (empty) empty.style.display = 'none';
+
+  [...appData.orders].reverse().forEach(order => {
+    const item = document.createElement('div');
+    item.className = 'order-item';
+    item.innerHTML = `
+      <div class="order-info">
+        <div class="name">${escapeHtml(order.name)}
+          <span class="status-badge status-${order.status || 'new'}">${STATUS_LABELS[order.status] || 'Новая'}</span>
+        </div>
+        <div class="meta">${escapeHtml(order.type)} • ${formatDate(order.date)}</div>
+        <div class="contact">📞 ${escapeHtml(order.contact)}</div>
+        ${order.comment ? `<div class="meta" style="margin-top:4px">💬 ${escapeHtml(order.comment)}</div>` : ''}
+      </div>
+      <div class="order-actions">
+        <button class="status-btn work ${order.status === 'work' ? 'active' : ''}" onclick="setStatus('${order.id}','work')">🛠 Приняли</button>
+        <button class="status-btn success ${order.status === 'done' ? 'active' : ''}" onclick="setStatus('${order.id}','done')">✅ Готово</button>
+        <button class="status-btn danger" onclick="deleteOrder('${order.id}')">✕</button>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function renderSites() {
+  const list = document.getElementById('sitesList');
+  const empty = document.getElementById('sitesEmpty');
+  list.querySelectorAll('.site-item').forEach(el => el.remove());
+  if (appData.sites.length === 0) { if (empty) empty.style.display = 'block'; return; }
+  if (empty) empty.style.display = 'none';
+  appData.sites.forEach(site => {
+    const item = document.createElement('div');
+    item.className = 'site-item';
+    item.innerHTML = `
+      <div class="site-info">
+        <div class="site-name">${escapeHtml(site.name)}</div>
+        <div class="site-url"><a href="${escapeAttr(site.url)}" target="_blank" rel="noopener">${escapeHtml(site.url)}</a></div>
+        ${site.desc ? `<div class="site-url" style="font-family:inherit;margin-top:4px">${escapeHtml(site.desc)}</div>` : ''}
+      </div>
+      <div class="site-actions">
+        <button class="icon-btn" title="Открыть" onclick="window.open('${escapeAttr(site.url)}','_blank','noopener')">↗</button>
+        <button class="icon-btn danger" title="Удалить" onclick="deleteSite('${site.id}')">✕</button>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function renderPortfolio() {
+  const grid = document.getElementById('portfolioGrid');
+  grid.innerHTML = '';
+  const sites = isAuthenticated ? appData.sites : publicSites;
+  if (!sites || sites.length === 0) {
+    grid.innerHTML = `
+      <div class="portfolio-empty">
+        <div class="icon">🎨</div>
+        <div style="font-size:18px;margin-bottom:8px">Работы скоро появятся</div>
+        <div style="font-size:14px;opacity:.7">Владелец ещё не добавил примеры сайтов</div>
+      </div>`;
+    return;
+  }
+  const gradients = [
+    'linear-gradient(135deg,#667eea,#764ba2)', 'linear-gradient(135deg,#f093fb,#f5576c)',
+    'linear-gradient(135deg,#4facfe,#00f2fe)', 'linear-gradient(135deg,#43e97b,#38f9d7)',
+    'linear-gradient(135deg,#fa709a,#fee140)', 'linear-gradient(135deg,#30cfd0,#330867)'
+  ];
+  const icons = { 'Автосалон':'🚗','Парикмахерская':'💇','Интернет-магазин':'🛍️','Кафе / Ресторан':'☕','Корпоративный':'💼','Другое':'🎨' };
+  sites.forEach((site, i) => {
+    const a = document.createElement('a');
+    a.className = 'portfolio-item'; a.href = site.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.innerHTML = `
+      <div class="bg" style="background:${gradients[i % gradients.length]}">${icons[site.type] || '🌐'}</div>
+      <div class="overlay">
+        <h4>${escapeHtml(site.name)}</h4>
+        <p>${escapeHtml(site.desc || site.type)}</p>
+        <div class="view">Открыть сайт →</div>
+      </div>`;
+    grid.appendChild(a);
+    requestAnimationFrame(() => setTimeout(() => a.classList.add('visible'), 50 + i * 80));
+  });
+}
+
+/* =========================================================
+   ДЕЙСТВИЯ С ЗАКАЗАМИ
+   ========================================================= */
+function openOrderModal() { document.getElementById('orderModal').classList.add('active'); }
+
+async function submitOrder() {
+  const btn = document.getElementById('submitOrderBtn');
+  const name = document.getElementById('orderName').value.trim();
+  const contact = document.getElementById('orderContact').value.trim();
+  const type = document.getElementById('orderType').value;
+  const comment = document.getElementById('orderComment').value.trim();
+
+  if (!name || !contact) { toast('Заполните имя и контакт', true); return; }
+  btn.disabled = true; btn.textContent = '⏳ Отправка...';
+
+  try {
+    await apiSend('POST', '/orders', { name, contact, type, comment });
+    closeModal('orderModal');
+    document.getElementById('orderName').value = '';
+    document.getElementById('orderContact').value = '';
+    document.getElementById('orderComment').value = '';
+    toast(`✅ Спасибо, ${name}! Заявка сохранена.`, false, 'success');
+  } catch (e) {
+    toast('⚠️ Ошибка отправки. Попробуйте ещё раз.', true);
+  }
+  btn.disabled = false; btn.textContent = 'Отправить заявку';
+}
+
+async function setStatus(id, status) {
+  try {
+    await apiSend('PATCH', '/orders/' + id, { status }, true);
+    appData = await loadAdminData(); renderPanel();
+    toast(`Статус: ${STATUS_LABELS[status]}`, false, 'success');
+  } catch (e) { toast('Ошибка обновления', true); }
+}
+
+async function deleteOrder(id) {
+  if (!confirm('Удалить заявку?')) return;
+  try {
+    await apiSend('DELETE', '/orders/' + id, null, true);
+    appData = await loadAdminData(); renderPanel();
+    toast('Заявка удалена');
+  } catch (e) { toast('Ошибка', true); }
+}
+
+/* =========================================================
+   ДЕЙСТВИЯ С САЙТАМИ
+   ========================================================= */
+function openNewSiteModal() {
+  document.getElementById('siteName').value = '';
+  document.getElementById('siteUrl').value = '';
+  document.getElementById('siteDesc').value = '';
+  document.getElementById('siteType').value = 'Автосалон';
+  document.getElementById('newSiteModal').classList.add('active');
+}
+
+async function createSite() {
+  const name = document.getElementById('siteName').value.trim();
+  let url = document.getElementById('siteUrl').value.trim();
+  const desc = document.getElementById('siteDesc').value.trim();
+  const type = document.getElementById('siteType').value;
+
+  if (!name) { toast('Введите название', true); return; }
+  if (!url) { toast('Введите ссылку', true); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { new URL(url); } catch { toast('Некорректная ссылка', true); return; }
+
+  try {
+    await apiSend('POST', '/sites', { name, url, desc, type }, true);
+    toast(`Работа "${name}" добавлена!`, false, 'success');
+    appData = await loadAdminData();
+    publicSites = appData.sites;
+    closeModal('newSiteModal'); renderPanel();
+  } catch (e) { toast('Ошибка', true); }
+}
+
+async function deleteSite(id) {
+  if (!confirm('Удалить эту работу?')) return;
+  try {
+    await apiSend('DELETE', '/sites/' + id, null, true);
+    appData = await loadAdminData();
+    publicSites = appData.sites;
+    renderPanel(); toast('Удалено');
+  } catch (e) { toast('Ошибка', true); }
+}
+
+/* =========================================================
+   УТИЛИТЫ
+   ========================================================= */
+function formatDate(ts) {
+  const d = new Date(ts); const diff = Date.now() - ts;
+  if (diff < 60000) return 'только что';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' мин назад';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' ч назад';
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+function escapeHtml(s) { const d = document.createElement('div'); d.textContent = String(s || ''); return d.innerHTML; }
+function escapeAttr(s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+});
+
+async function resetStats() {
+  if (!confirm('Сбросить ВСЕ данные (заявки, работы, доход)?')) return;
+  try {
+    await apiSend('POST', '/reset', {}, true);
+    appData = { visitors: 0, orders: [], sites: [], income: 0 };
+    publicSites = []; renderPanel(); toast('Данные сброшены');
+  } catch (e) { toast('Ошибка', true); }
+}
+
+let toastTimer;
+function toast(msg, isError = false, type = '') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.toggle('error', isError);
+  t.classList.toggle('success', type === 'success' && !isError);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* =========================================================
+   СТАРТ
+   ========================================================= */
+(async function init() {
+  publicSites = await loadPublicSites();
+  renderPortfolio();
+
+  setInterval(async () => {
+    if (!isAuthenticated) {
+      const fresh = await loadPublicSites();
+      if (JSON.stringify(fresh) !== JSON.stringify(publicSites)) { publicSites = fresh; renderPortfolio(); }
+    }
+  }, 30000);
+
+  try {
+    const data = await apiGet('/data');
+    document.getElementById('heroSites').textContent = (data.sites || []).length;
+    document.getElementById('heroOrders').textContent = data.visitors || 0;
+  } catch (e) {}
+
+  console.log('✅ SiteCreate готов. Локальный режим: ' + IS_LOCAL_FILE);
+})();
+</script>
+</body>
+</html>
